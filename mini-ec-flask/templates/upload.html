@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}投稿・頒布 | Pixiv-Mini{% endblock %}
+{% block content %}
+  <h1>作品投稿・頒布登録</h1>
+  <form method="post" enctype="multipart/form-data" class="form-card">
+    <label>作品タイトル（必須）
+      <input type="text" name="name" required />
+    </label>
+    <label>説明文
+      <textarea name="description" rows="4"></textarea>
+    </label>
+    <label>タグ（カンマ区切り）
+      <input type="text" name="tags" placeholder="例: イラスト, オリジナル, 限定" />
+    </label>
+    <div class="row-2">
+      <label>頒布価格（円）
+        <input type="number" name="price" min="0" value="1000" required />
+      </label>
+      <label>在庫数
+        <input type="number" name="stock" min="0" value="5" required />
+      </label>
+    </div>
+    <label>画像ファイル（PNG / JPG / WEBP / GIF、最大5MB）
+      <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp,.gif" />
+    </label>
+    <label class="check-row">
+      <input type="checkbox" name="is_sensitive" />
+      閲覧注意（一覧でブラー表示する）
+    </label>
+    <button type="submit" class="btn">投稿する</button>
+  </form>
+{% endblock %}

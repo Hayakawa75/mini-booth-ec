@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ product["name"] }} | Pixiv-Mini{% endblock %}
+{% block content %}
+  <article class="detail-card">
+    <div class="detail-media">
+      {% if product["image_path"] %}
+        <img src="{{ url_for('static', filename='uploads/' + product['image_path']) }}" alt="{{ product['name'] }}" class="detail-img" />
+      {% else %}
+        <div class="thumb placeholder large">NO IMAGE</div>
+      {% endif %}
+    </div>
+    <div class="detail-body">
+      {% if product["is_sensitive"] == 1 %}<span class="badge inline">閲覧注意</span>{% endif %}
+      <h1>{{ product["name"] }}</h1>
+      <p class="desc">{{ product["description"] }}</p>
+      <div class="tags">
+        {% for t in tags %}
+          <a class="tag" href="{{ url_for('index', tag=t) }}">#{{ t }}</a>
+        {% endfor %}
+      </div>
+      <div class="meta">
+        <span>頒布価格: ¥{{ "{:,}".format(product["price"]) }}</span>
+        <span>在庫: {{ product["stock"] }}</span>
+        <span>投稿日: {{ product["created_at"] }}</span>
+      </div>
+      <div class="actions">
+        <form action="{{ url_for('work_like', product_id=product['id']) }}" method="post">
+          <button type="submit" class="btn btn-secondary">♡ いいね ({{ product["likes_count"] }})</button>
+        </form>
+        <form action="{{ url_for('add_to_cart', product_id=product['id']) }}" method="post" class="add-form">
+          <input type="number" name="quantity" value="1" min="1" max="{{ product['stock'] }}" {% if product['stock'] <= 0 %}disabled{% endif %} />
+          <button type="submit" class="btn" {% if product['stock'] <= 0 %}disabled{% endif %}>カートに追加</button>
+        </form>
+      </div>
+    </div>
+  </article>
+{% endblock %}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}mini-ec gallery{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f7fa;
+      --surface-2: #eef1f6;
+      --text: #1f2328;
+      --muted: #6e7781;
+      --border: #e5e8eb;
+      --accent: #0096fa;
+      --accent-hover: #0082db;
+      --danger: #d93848;
+      --sidebar-w: 224px;
+      --header-h: 64px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 20px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--accent);
+      min-width: 180px;
+    }
+    .search-box {
+      flex: 1;
+      max-width: 640px;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 0 14px;
+      height: 40px;
+      border: 1px solid transparent;
+    }
+    .search-box:focus-within {
+      background: #fff;
+      border-color: var(--accent);
+    }
+    .search-box input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      outline: none;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .topbar-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    /* Shell */
+    .shell {
+      display: flex;
+      min-height: calc(100vh - var(--header-h));
+    }
+    .sidebar {
+      position: sticky;
+      top: var(--header-h);
+      align-self: flex-start;
+      width: var(--sidebar-w);
+      height: calc(100vh - var(--header-h));
+      padding: 16px 12px;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      background: #fff;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: var(--surface);
+      color: var(--accent);
+    }
+    .nav-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 6px;
+    }
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 18px 24px 48px;
+    }
+    .flash-list { margin-bottom: 14px; }
+    .flash {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      background: var(--surface-2);
+    }
+    .flash.error { background: #fdecef; color: var(--danger); }
+    .flash.success { background: #e8f6ff; color: #0067ad; }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .brand { min-width: auto; font-size: 17px; }
+      .main { padding: 14px; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">pix-ec</a>
+
+    <form class="search-box" action="{{ url_for('index') }}" method="get">
+      {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
+      {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+      {% if show_sensitive %}<input type="hidden" name="sensitive" value="1">{% endif %}
+      <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="作品・タグを検索">
+    </form>
+
+    <div class="topbar-actions">
+      <a class="btn btn-primary" href="{{ url_for('work_new') }}">投稿・頒布</a>
+      <a class="btn" href="{{ url_for('cart_view') }}">
+        カート {% if cart_count %}<span class="badge">{{ cart_count }}</span>{% endif %}
+      </a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="nav-item {% if request.endpoint == 'index' and (sort or 'new') != 'popular' %}active{% endif %}"
+         href="{{ url_for('index') }}">ホーム</a>
+      <a class="nav-item {% if request.endpoint == 'index' and sort == 'popular' %}active{% endif %}"
+         href="{{ url_for('index', sort='popular', sensitive='1' if show_sensitive else '0') }}">人気作品</a>
+      <a class="nav-item" href="{{ url_for('work_new') }}">作品を投稿</a>
+      <div class="nav-sep"></div>
+      <a class="nav-item {% if request.endpoint == 'cart_view' %}active{% endif %}"
+         href="{{ url_for('cart_view') }}">
+        <span>カート</span>
+        {% if cart_count %}<span class="badge">{{ cart_count }}</span>{% endif %}
+      </a>
+      <a class="nav-item {% if request.endpoint == 'orders_view' %}active{% endif %}"
+         href="{{ url_for('orders_view') }}">注文履歴</a>
+    </aside>
+
+    <main class="main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for cat, msg in messages %}
+              <div class="flash {{ cat }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

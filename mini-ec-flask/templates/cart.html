@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}カート | pix-ec{% endblock %}
+
+{% block content %}
+  <h1>カート</h1>
+  {% if items %}
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+      <thead>
+        <tr style="border-bottom: 1px solid var(--border); text-align: left;">
+          <th style="padding: 10px;">作品</th>
+          <th style="padding: 10px;">単価</th>
+          <th style="padding: 10px;">数量（在庫上限）</th>
+          <th style="padding: 10px;">小計</th>
+          <th style="padding: 10px;">削除</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 10px;">
+              <a href="{{ url_for('work_detail', product_id=item['id']) }}">{{ item['name'] }}</a>
+            </td>
+            <td style="padding: 10px;">¥{{ "{:,}".format(item['price']) }}</td>
+            <td style="padding: 10px;">
+              <form action="{{ url_for('update_cart_quantity', product_id=item['id']) }}" method="post" style="display: flex; gap: 6px; align-items: center;">
+                <input type="number" name="quantity" min="0" max="{{ item['stock'] }}" value="{{ item['quantity'] }}" style="width: 72px; padding: 6px;">
+                <button class="btn" type="submit">更新</button>
+              </form>
+              <small style="color: var(--muted);">在庫: {{ item['stock'] }}</small>
+            </td>
+            <td style="padding: 10px;">¥{{ "{:,}".format(item['subtotal']) }}</td>
+            <td style="padding: 10px;">
+              <form action="{{ url_for('remove_from_cart', product_id=item['id']) }}" method="post">
+                <button class="btn" type="submit">削除</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <p style="font-size: 18px; font-weight: 800;">合計: ¥{{ "{:,}".format(total) }}</p>
+
+    <form action="{{ url_for('checkout') }}" method="post" style="display: flex; gap: 10px; max-width: 420px;">
+      <input type="text" name="customer_name" placeholder="お名前（注文者名）" required style="flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;">
+      <button class="btn btn-primary" type="submit">注文を確定する</button>
+    </form>
+  {% else %}
+    <p>カートは空です。<a href="{{ url_for('index') }}" style="color: var(--accent);">作品一覧へ戻る</a></p>
+  {% endif %}
+{% endblock %}
